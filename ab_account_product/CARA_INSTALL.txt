@@ -1,28 +1,30 @@
-CARA INSTALL AMAN (PENTING)
-===========================
+CARA INSTALL / UPDATE (perbaikan error External IDs)
+====================================================
 
-Revisi ini HANYA memperbaiki file Python. Jangan timpa folder views/,
-security/, dan demo/ milik modul lama Anda yang sudah berjalan.
+Error "External IDs cannot contain spaces"
+------------------------------------------
+Artinya ada record di XML/CSV yang atribut id-nya mengandung spasi.
+Contoh SALAH:  id="enable access product"
+Contoh BENAR:  id="enable_access_product"
 
-Langkah:
-1. Pastikan Odoo berhenti.
-2. Backup folder ab_account_product yang lama.
-3. Copy / overwrite HANYA file berikut ke modul lama Anda:
+Cari di folder modul Anda:
+  grep -Rn 'id="[^"]* [^"]*"' .
+  grep -Rn '^[a-zA-Z0-9_]* .*' security/ir.model.access.csv
+
+Langkah update aman
+-------------------
+1. Stop Odoo, backup folder ab_account_product.
+2. Overlay dari patch ini:
      - __manifest__.py
      - __init__.py
-     - controllers/__init__.py
-     - controllers/controllers.py
-     - models/__init__.py
-     - models/*.py  (semua file di folder models/)
-4. JANGAN hapus / ganti:
-     - security/
-     - views/
-     - demo/
-5. Start Odoo, lalu Upgrade modul "Account Product"
-   (atau: odoo-bin -d DBNAME -u ab_account_product --stop-after-init)
+     - controllers/
+     - models/
+     - security/ir.model.access.csv   << WAJIB diganti (sering sumber error)
+     - security/custom_group_user.xml << WAJIB diganti jika id group ada spasi
+3. TETAP PERTAHANKAN views/ dan demo/ milik modul lama Anda.
+4. Start Odoo → Apps → Upgrade "Account Product".
 
-Catatan error custom_reports:
-Traceback "Unallowed to fetch files from addon custom_reports"
-berarti folder/modul custom_reports tidak ada di addons_path,
-bukan error dari field Brand. Perbaiki path custom_reports
-atau nonaktifkan ir_asset yang merujuk ke modul itu.
+Jika masih error
+----------------
+Buka file views/*.xml yang id-nya ada spasi, ganti spasi menjadi underscore (_),
+lalu upgrade lagi.
