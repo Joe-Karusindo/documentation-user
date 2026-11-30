@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="module_category_ab_account_product" model="ir.module.category">
+            <field name="name">Account Product</field>
+            <field name="sequence">50</field>
+        </record>
+
+        <record id="enable_access_create_delete_master_product" model="res.groups">
+            <field name="name">Create/Delete Master Product</field>
+            <field name="category_id" ref="module_category_ab_account_product"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="enable_access_edit_master_product" model="res.groups">
+            <field name="name">Edit Master Product</field>
+            <field name="category_id" ref="module_category_ab_account_product"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="enable_access_master_product_variant" model="res.groups">
+            <field name="name">Create/Edit/Delete Product Variant</field>
+            <field name="category_id" ref="module_category_ab_account_product"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="enable_access_master_inventory_adjustments" model="res.groups">
+            <field name="name">Inventory Adjustments Access</field>
+            <field name="category_id" ref="module_category_ab_account_product"/>
+            <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+        </record>
+
+        <record id="enable_access_edit_delete_master_lot" model="res.groups">
+            <field name="name">Edit/Delete Master Lot/Serial</field>
+            <field name="category_id" ref="module_category_ab_account_product"/>
+            <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_satuan_ukur_user,satuan.ukur user,model_satuan_ukur,base.group_user,1,0,0,0
+access_satuan_ukur_manager,satuan.ukur manager,model_satuan_ukur,enable_access_edit_master_product,1,1,1,1
+access_kategori_product_user,kategori.product user,model_kategori_product,base.group_user,1,0,0,0
+access_kategori_product_manager,kategori.product manager,model_kategori_product,enable_access_edit_master_product,1,1,1,1
+access_sub_kategori_product_user,sub.kategori.product user,model_sub_kategori_product,base.group_user,1,0,0,0
+access_sub_kategori_product_manager,sub.kategori.product manager,model_sub_kategori_product,enable_access_edit_master_product,1,1,1,1
+access_group_product_user,group.product user,model_group_product,base.group_user,1,0,0,0
+access_group_product_manager,group.product manager,model_group_product,enable_access_edit_master_product,1,1,1,1
+access_local_import_user,local.import user,model_local_import,base.group_user,1,0,0,0
+access_local_import_manager,local.import manager,model_local_import,enable_access_edit_master_product,1,1,1,1
+access_size_product_user,size.product user,model_size_product,base.group_user,1,0,0,0
+access_size_product_manager,size.product manager,model_size_product,enable_access_edit_master_product,1,1,1,1
