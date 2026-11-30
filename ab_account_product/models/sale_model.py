@@ -11,5 +11,4 @@ class SaleOrderLine(models.Model):
         string='Brand',
         related='product_template_id.brand_id',
         store=True,
-        readonly=True,
     )

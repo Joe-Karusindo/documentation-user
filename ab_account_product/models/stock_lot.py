@@ -6,13 +6,7 @@ from odoo import api, fields, models
 
 
 class StockLot(models.Model):
-    _name = 'stock.lot'
-    _inherit = ['stock.lot', 'ab.master.data.access.mixin']
-
-    # Hanya kunci UI master lot. Create lot saat receiving tetap diizinkan
-    # lewat stock.move (jangan override create/write/unlink).
-    _ab_group_create_unlink = 'ab_account_product.enable_access_edit_delete_master_lot'
-    _ab_group_write = 'ab_account_product.enable_access_edit_delete_master_lot'
+    _inherit = 'stock.lot'
 
     brand_id = fields.Many2one(
         related='product_id.brand_id',
@@ -32,10 +26,20 @@ class StockLot(models.Model):
         for lot in self:
             lot.ref = lot.product_id.default_code or False
 
-    @api.model
     def get_view(self, view_id=None, view_type='form', **options):
         res = super().get_view(view_id=view_id, view_type=view_type, **options)
         doc = etree.XML(res['arch'])
-        self._ab_apply_view_access(doc, view_type)
+        if view_type in ('tree', 'form', 'kanban'):
+            if not self.user_has_groups(
+                'ab_account_product.enable_access_edit_delete_master_lot'
+            ):
+                for node in doc.xpath('//tree'):
+                    node.set('create', 'false')
+                    node.set('edit', 'false')
+                    node.set('delete', 'false')
+                for node in doc.xpath('//form'):
+                    node.set('create', 'false')
+                    node.set('edit', 'false')
+                    node.set('delete', 'false')
         res['arch'] = etree.tostring(doc, encoding='unicode')
         return res

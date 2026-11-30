@@ -1,0 +1,28 @@
+CARA INSTALL AMAN (PENTING)
+===========================
+
+Revisi ini HANYA memperbaiki file Python. Jangan timpa folder views/,
+security/, dan demo/ milik modul lama Anda yang sudah berjalan.
+
+Langkah:
+1. Pastikan Odoo berhenti.
+2. Backup folder ab_account_product yang lama.
+3. Copy / overwrite HANYA file berikut ke modul lama Anda:
+     - __manifest__.py
+     - __init__.py
+     - controllers/__init__.py
+     - controllers/controllers.py
+     - models/__init__.py
+     - models/*.py  (semua file di folder models/)
+4. JANGAN hapus / ganti:
+     - security/
+     - views/
+     - demo/
+5. Start Odoo, lalu Upgrade modul "Account Product"
+   (atau: odoo-bin -d DBNAME -u ab_account_product --stop-after-init)
+
+Catatan error custom_reports:
+Traceback "Unallowed to fetch files from addon custom_reports"
+berarti folder/modul custom_reports tidak ada di addons_path,
+bukan error dari field Brand. Perbaiki path custom_reports
+atau nonaktifkan ir_asset yang merujuk ke modul itu.

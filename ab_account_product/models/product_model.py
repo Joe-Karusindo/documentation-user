@@ -15,19 +15,19 @@ class KategoriProduct(models.Model):
     _description = 'Kategori Product'
 
     name = fields.Char(string='Name', required=True)
-    brand_id = fields.Many2one('product.brand', string='Brand')
     sub_kategori_ids = fields.One2many(
         'sub.kategori.product',
         'kategori_id',
         string='Product Sub Class',
     )
+    brand_id = fields.Many2one('product.brand', string='Brand')
 
 
 class SubKategoriProduct(models.Model):
     _name = 'sub.kategori.product'
     _description = 'Product Sub Class'
 
-    name = fields.Char(string='Name', required=True)
+    name = fields.Char(string='Name')
     kategori_id = fields.Many2one(
         'kategori.product',
         string='Product Class',
@@ -51,8 +51,7 @@ class LocalImport(models.Model):
 
 
 class SizeProduct(models.Model):
-    """Fixed: previously duplicated class name LocalImport with _name size.product."""
-
+    """Fix: sebelumnya class ini salah bernama LocalImport."""
     _name = 'size.product'
     _description = 'Size Product'
 

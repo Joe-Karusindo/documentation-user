@@ -17,23 +17,23 @@ class PurchaseRequisitionLine(models.Model):
         string='Brand',
         compute='_compute_brand_id',
         store=True,
-        readonly=True,
     )
     grade = fields.Char(
-        string='Grade',
+        'Grade',
         related='product_id.grade',
         readonly=False,
         store=True,
     )
     size = fields.Char(
-        string='Size',
+        'Size',
         related='product_id.size',
         readonly=False,
         store=True,
     )
 
-    @api.depends('product_id', 'product_id.product_tmpl_id.brand_id')
+    @api.depends('product_id')
     def _compute_brand_id(self):
+        # Fix: langsung dari product, tanpa search ulang
         for rec in self:
             rec.brand_id = rec.product_id.product_tmpl_id.brand_id
 
@@ -51,17 +51,15 @@ class PurchaseOrderLine(models.Model):
         'product.brand',
         string='Brand',
         related='product_id.product_tmpl_id.brand_id',
-        store=True,
-        readonly=True,
     )
     grade = fields.Char(
-        string='Grade',
+        'Grade',
         related='product_id.grade',
         readonly=False,
         store=True,
     )
     size = fields.Char(
-        string='Size',
+        'Size',
         related='product_id.size',
         readonly=False,
         store=True,

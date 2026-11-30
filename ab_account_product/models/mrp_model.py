@@ -10,6 +10,4 @@ class MrpBomLine(models.Model):
         'product.brand',
         string='Brand',
         related='product_id.product_tmpl_id.brand_id',
-        store=True,
-        readonly=True,
     )

@@ -10,19 +10,14 @@ class StockMove(models.Model):
         'product.brand',
         string='Brand',
         related='product_id.product_tmpl_id.brand_id',
-        store=True,
-        readonly=True,
     )
     size = fields.Char(
         string='Size',
         related='product_id.product_tmpl_id.size',
-        readonly=True,
     )
     is_pbf = fields.Boolean(
         string='PBF',
         related='product_id.product_tmpl_id.is_pbf',
-        store=True,
-        readonly=True,
     )
 
 
@@ -33,11 +28,8 @@ class StockMoveLine(models.Model):
         'product.brand',
         string='Brand',
         related='product_id.product_tmpl_id.brand_id',
-        store=True,
-        readonly=True,
     )
     size = fields.Char(
         string='Size',
         related='product_id.product_tmpl_id.size',
-        readonly=True,
     )
