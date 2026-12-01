@@ -1,30 +1,39 @@
-CARA INSTALL / UPDATE (perbaikan error External IDs)
-====================================================
+CARA INSTALL / UPDATE + FIX "External IDs cannot contain spaces"
+================================================================
 
-Error "External IDs cannot contain spaces"
-------------------------------------------
-Artinya ada record di XML/CSV yang atribut id-nya mengandung spasi.
-Contoh SALAH:  id="enable access product"
-Contoh BENAR:  id="enable_access_product"
+A. Cek file modul (lebih lengkap dari grep id="...")
+----------------------------------------------------
+  cd ab_account_product
+  python3 diagnose_external_ids.py
 
-Cari di folder modul Anda:
-  grep -Rn 'id="[^"]* [^"]*"' .
-  grep -Rn '^[a-zA-Z0-9_]* .*' security/ir.model.access.csv
+B. Jika script bilang OK (tidak ketemu di file)
+----------------------------------------------
+Error hampir pasti dari tabel ir_model_data di database
+(sering tersisa dari percobaan install sebelumnya).
 
-Langkah update aman
--------------------
-1. Stop Odoo, backup folder ab_account_product.
-2. Overlay dari patch ini:
-     - __manifest__.py
-     - __init__.py
-     - controllers/
-     - models/
-     - security/ir.model.access.csv   << WAJIB diganti (sering sumber error)
-     - security/custom_group_user.xml << WAJIB diganti jika id group ada spasi
-3. TETAP PERTAHANKAN views/ dan demo/ milik modul lama Anda.
-4. Start Odoo → Apps → Upgrade "Account Product".
+1) Masuk PostgreSQL (ganti nama DB):
+   psql -d Karusindo_310726
 
-Jika masih error
-----------------
-Buka file views/*.xml yang id-nya ada spasi, ganti spasi menjadi underscore (_),
-lalu upgrade lagi.
+2) Cek:
+   SELECT id, module, name
+   FROM ir_model_data
+   WHERE name LIKE '% %' OR module LIKE '% %';
+
+3) Backup / catat hasilnya, lalu hapus yang invalid:
+   DELETE FROM ir_model_data
+   WHERE name LIKE '% %' OR module LIKE '% %';
+
+4) Restart Odoo, lalu Upgrade "Account Product" lagi.
+
+C. Overlay file dari patch
+--------------------------
+Ganti/overwrite:
+  - __manifest__.py, __init__.py
+  - controllers/, models/, security/
+  - diagnose_external_ids.py (opsional)
+JANGAN timpa views/ dan demo/ milik Anda (kecuali script
+menemukan id ber-spasi di situ — perbaiki spasi jadi underscore).
+
+D. Upgrade via CLI (log lebih jelas)
+------------------------------------
+  ./odoo-bin -d Karusindo_310726 -u ab_account_product --stop-after-init
