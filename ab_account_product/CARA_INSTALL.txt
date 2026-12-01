@@ -1,39 +1,51 @@
-CARA INSTALL / UPDATE + FIX "External IDs cannot contain spaces"
-================================================================
+FIX ERROR: External IDs cannot contain spaces
+=============================================
 
-A. Cek file modul (lebih lengkap dari grep id="...")
-----------------------------------------------------
-  cd ab_account_product
-  python3 diagnose_external_ids.py
+Kondisi Anda sekarang:
+- grep id="..." di XML  → kosong (OK)
+- ir_model_data ber-spasi → 0 rows (OK)
+- Jadi penyebabnya BUKAN xml id di file modul, dan BUKAN
+  baris ir_model_data yang sudah ada.
 
-B. Jika script bilang OK (tidak ketemu di file)
-----------------------------------------------
-Error hampir pasti dari tabel ir_model_data di database
-(sering tersisa dari percobaan install sebelumnya).
+Penyebab berikutnya yang paling sering di Odoo 16:
+1) Ada field teknis (ir_model_fields.name) yang mengandung SPASI
+   (sering dari Odoo Studio / custom field). Saat Upgrade, Odoo
+   mencoba membuat External ID field → error.
+2) Ada FOLDER modul di addons_path yang namanya mengandung spasi.
 
-1) Masuk PostgreSQL (ganti nama DB):
-   psql -d Karusindo_310726
+------------------------------------------------------------
+LANGKAH 1 — Cek field ber-spasi di database
+------------------------------------------------------------
+psql -d Karusindo_310726
 
-2) Cek:
-   SELECT id, module, name
-   FROM ir_model_data
-   WHERE name LIKE '% %' OR module LIKE '% %';
+SELECT id, model, name, state, ttype
+FROM ir_model_fields
+WHERE name LIKE '% %'
+ORDER BY model, name;
 
-3) Backup / catat hasilnya, lalu hapus yang invalid:
-   DELETE FROM ir_model_data
-   WHERE name LIKE '% %' OR module LIKE '% %';
+Kalau ada hasil: itulah biang errornya.
+- Field tidak dipakai → hapus di
+  Settings → Technical → Database Structure → Fields
+- Field dipakai → rename name-nya ganti spasi jadi underscore,
+  lalu rename kolom PostgreSQL-nya juga (lihat FIX_EXTERNAL_ID_SPACES.sql)
 
-4) Restart Odoo, lalu Upgrade "Account Product" lagi.
+------------------------------------------------------------
+LANGKAH 2 — Cek folder modul ber-spasi
+------------------------------------------------------------
+# ganti path addons custom Anda
+ls -1 /Users/joe/odoo16/odoo/JASINDO_NEW | grep ' '
 
-C. Overlay file dari patch
---------------------------
-Ganti/overwrite:
-  - __manifest__.py, __init__.py
-  - controllers/, models/, security/
-  - diagnose_external_ids.py (opsional)
-JANGAN timpa views/ dan demo/ milik Anda (kecuali script
-menemukan id ber-spasi di situ — perbaiki spasi jadi underscore).
+Folder modul TIDAK boleh ada spasi (harus pakai underscore).
 
-D. Upgrade via CLI (log lebih jelas)
-------------------------------------
-  ./odoo-bin -d Karusindo_310726 -u ab_account_product --stop-after-init
+------------------------------------------------------------
+LANGKAH 3 — Upgrade lewat CLI agar traceback lengkap
+------------------------------------------------------------
+./odoo-bin -d Karusindo_310726 -u ab_account_product --stop-after-init
+
+Kirimkan 30–50 baris log terakhir jika masih gagal.
+
+------------------------------------------------------------
+Overlay patch (tetap)
+------------------------------------------------------------
+Copy models/, controllers/, security/, __manifest__.py, __init__.py
+Jangan timpa views/ dan demo/ milik Anda.
