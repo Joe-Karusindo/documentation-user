@@ -16,7 +16,7 @@
     'website': "http://www.ismata.co.id",
 
     'category': 'Uncategorized',
-    'version': '16.0.0.1.4',
+    'version': '16.0.0.1.5',
 
     # Dependensi dikembalikan sama seperti modul lama yang sudah stabil.
     'depends': [
