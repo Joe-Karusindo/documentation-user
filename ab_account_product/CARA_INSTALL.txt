@@ -1,0 +1,22 @@
+LANGKAH LANJUTAN (file + ir_model_data + ir_model_fields spasi = sudah bersih)
+=============================================================================
+
+Keluar dari psql dulu (\q), lalu:
+
+1) Cek folder modul ber-spasi (di SHELL, bukan di psql):
+   ls -1 /Users/joe/odoo16/odoo/JASINDO_NEW | grep ' '
+   # juga cek SEMUA addons_path di odoo.conf
+
+2) Di psql, jalankan query lanjutan:
+   \i FIX_EXTERNAL_ID_SPACES.sql
+   # atau copy query 1–5 dari file itu
+
+3) WAJIB: upgrade via CLI agar muncul DETAIL baris yang gagal:
+   cd /Users/joe/odoo16/odoo
+   ./odoo-bin -d Karusindo_310726 -u ab_account_product --stop-after-init 2>&1 | tee /tmp/ab_account_product_upgrade.log
+
+   Lalu cari di log:
+   grep -n -i "space\|nospaces\|External ID\|Failing row\|DETAIL\|ERROR" /tmp/ab_account_product_upgrade.log
+
+   Kirimkan cuplikan log yang mengandung DETAIL/Failing row.
+   Itu akan menunjuk exact module/name yang bermasalah.
